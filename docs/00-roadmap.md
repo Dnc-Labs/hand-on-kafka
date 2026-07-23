@@ -40,8 +40,8 @@ Ký hiệu trạng thái: ⬜ chưa học · 🟡 đang học · ✅ xong
 - ✅ 3.3 Sinh code từ Avro schema (avro-maven-plugin), 2 contract đầu (MoneyDebited/MoneyCredited), đăng ký Registry + set BACKWARD_TRANSITIVE, demo chặn breaking change, kafka-schema-registry-maven-plugin cho CI/CD
 
 ## MODULE 4 — Producer thực hành (production-grade)
-- ⬜ 4.1 Spring Kafka producer: cấu hình prod-grade (idempotence, `acks=all`)
-- ⬜ 4.2 Gửi message, key strategy, partition theo aggregate id
+- ✅ 4.1 Spring Kafka producer: cấu hình prod-grade (idempotence, `acks=all`) — học viên tự code lại (hands-on), verify BUILD SUCCESS
+- ✅ 4.2 Gửi message, key strategy, partition theo aggregate id — học viên tự code lại (hands-on): verify cùng key→cùng partition (thứ tự) + key khác→partition khác (phân tán)
 - ⬜ 4.3 Xử lý lỗi gửi, callback, retry, timeout
 
 ## MODULE 5 — Consumer thực hành (production-grade)

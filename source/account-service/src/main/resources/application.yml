@@ -9,6 +9,18 @@ spring:
     # App chạy trên HOST → nối qua listener EXTERNAL (Bài 2.1)
     bootstrap-servers: localhost:19092,localhost:19093,localhost:19094
 
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+      acks: 'all'
+      properties:
+        delivery.timeout.ms: 120000
+        schema.registry.url: http://localhost:8061
+        auto.register.schemas: false
+        enable.idempotence: true
+        use.latest.version: true
+        normalize.schemas: true
+
 # Actuator: mở health + metrics (chuẩn bị Module 8)
 management:
   endpoints:
