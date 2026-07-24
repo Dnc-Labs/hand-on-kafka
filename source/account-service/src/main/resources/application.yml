@@ -14,6 +14,7 @@ spring:
       value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
       acks: 'all'
       properties:
+        request.timeout.ms: 30000
         delivery.timeout.ms: 120000
         schema.registry.url: http://localhost:8061
         auto.register.schemas: false

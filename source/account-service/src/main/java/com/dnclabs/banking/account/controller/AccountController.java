@@ -1,15 +1,13 @@
 package com.dnclabs.banking.account.controller;
 
 import com.dnclabs.banking.account.dto.DebitedRequest;
-import com.dnclabs.banking.account.dto.DebitedResponse;
 import com.dnclabs.banking.account.service.AccountEventPublisher;
 import com.dnclabs.banking.events.MoneyDebited;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.UUID;
-import java.util.concurrent.ExecutionException;
 
 @RestController
 @RequestMapping("/api/accounts")
@@ -22,7 +20,7 @@ public class AccountController {
     }
 
     @PostMapping("/{accountId}/debit")
-    public DebitedResponse debit(@RequestBody DebitedRequest data, @PathVariable("accountId") String accountId) throws ExecutionException, InterruptedException {
+    public ResponseEntity<String> debit(@RequestBody DebitedRequest data, @PathVariable("accountId") String accountId) {
         MoneyDebited moneyDebited = new MoneyDebited();
         moneyDebited.setOccurredAt(Instant.now());
         moneyDebited.setEventId(UUID.randomUUID().toString());
@@ -31,6 +29,7 @@ public class AccountController {
         moneyDebited.setBalanceAfter(data.getBalanceAfter().setScale(2, RoundingMode.HALF_UP));
         moneyDebited.setAccountId(accountId);
         moneyDebited.setTransferId(data.getTransferId());
-        return publisher.publishDebited(moneyDebited);
+        publisher.publishDebited(moneyDebited);
+        return ResponseEntity.status(202).body("đã nhận, đang xử lý");
     }
 }
