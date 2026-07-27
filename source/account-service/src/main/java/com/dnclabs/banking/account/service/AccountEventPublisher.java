@@ -6,12 +6,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+import static com.dnclabs.banking.events.Constants.MONEY_DEBITED_TOPIC;
 
 @Service
 public class AccountEventPublisher {
     private static final Logger log = LoggerFactory.getLogger(AccountEventPublisher.class);
     private final KafkaTemplate<String, MoneyDebited> kafkaTemplate;
-    private final String MONEY_DEBITED_TOPIC = "banking.account.debited";
 
     public AccountEventPublisher(KafkaTemplate<String, MoneyDebited> kafkaTemplate) {
         this.kafkaTemplate = kafkaTemplate;

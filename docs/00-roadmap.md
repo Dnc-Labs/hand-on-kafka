@@ -45,7 +45,7 @@ Ký hiệu trạng thái: ⬜ chưa học · 🟡 đang học · ✅ xong
 - ✅ 4.3 Xử lý lỗi gửi, callback, retry, timeout — học viên tự code (async `whenComplete`, 202 Accepted); verify async ERROR path thật (delivery.timeout → TimeoutException)
 
 ## MODULE 5 — Consumer thực hành (production-grade)
-- ⬜ 5.1 Spring Kafka consumer: listener container, manual ack, concurrency
+- ✅ 5.1 Spring Kafka consumer: listener container, manual ack, concurrency — học viên tự dựng module `ledger-service` (port 8091, group `ledger-service`), tự sửa 2 bug config (deserializer vs serializer, listener đặt nhầm chỗ); verify concurrency=3 chia 6 partition (2/consumer), Avro deserialize ra `MoneyDebited` thật, offset thuộc group không thuộc member
 - ⬜ 5.2 Error handling: `DefaultErrorHandler`, retry/backoff
 - ⬜ 5.3 Dead Letter Topic (DLT) & `DeadLetterPublishingRecoverer`
 - ⬜ 5.4 Idempotent consumer (chống xử lý trùng)

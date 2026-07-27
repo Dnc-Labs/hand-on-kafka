@@ -33,6 +33,7 @@
   <modules>
     <module>common-events</module>
     <module>account-service</module>
+    <module>ledger-service</module>
   </modules>
 
   <!-- Quản version tập trung cho dependency Confluent (con chỉ khai báo, không ghi version) -->
