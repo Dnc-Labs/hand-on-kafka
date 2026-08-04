@@ -48,8 +48,8 @@ Ký hiệu trạng thái: ⬜ chưa học · 🟡 đang học · ✅ xong
 - ✅ 5.1 Spring Kafka consumer: listener container, manual ack, concurrency — học viên tự dựng module `ledger-service` (port 8091, group `ledger-service`), tự sửa 2 bug config (deserializer vs serializer, listener đặt nhầm chỗ); verify concurrency=3 chia 6 partition (2/consumer), Avro deserialize ra `MoneyDebited` thật, offset thuộc group không thuộc member
 - ✅ 5.2 Error handling: `DefaultErrorHandler`, retry/backoff — học viên tự code (`LedgerWrite` mô phỏng 3 loại lỗi, classifier permanent/transient, recoverer, `ErrorHandlingDeserializer`); tự sửa 5 bug (`@Configurable` vs `@Configuration`, NPE `ConcurrentHashMap`, dùng sai `compute`, đăng ký exception cha, test nhầm field); verify thật 4 kịch bản qua log (`Seeking to offset` = cơ chế retry, backoff đo được 2.08s, ranh giới retry→recover)
   - Hỏi đáp: heartbeat vs `max.poll.interval.ms` · tính tổng thời gian exponential backoff → vòng lặp tử thần · một `poll()` lấy bao nhiêu record, xử lý tuần tự hay song song · lỗi giữa batch thì record còn lại ra sao
-  - ⏳ Còn 1 quan sát chờ verify: retry blocking chặn theo **thread** (partition anh em cùng thread cũng tắc)
-- ⬜ 5.3 Dead Letter Topic (DLT) & `DeadLetterPublishingRecoverer`
+  - ⏳ Còn 1 quan sát chờ verify (đã suy luận, ghi trong docs 5.2): retry blocking chặn theo **thread** — partition anh em cùng thread cũng tắc. Verify khi mở đầu 5.3 để đối chiếu với non-blocking retry
+- 🟡 5.3 Dead Letter Topic (DLT) & `DeadLetterPublishingRecoverer` — bài kế tiếp
 - ⬜ 5.4 Idempotent consumer (chống xử lý trùng)
 
 ## MODULE 6 — Patterns nhất quán dữ liệu (trái tim của khóa học)
