@@ -6,7 +6,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.NestedExceptionUtils;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.ConsumerRecordRecoverer;
+import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.util.backoff.FixedBackOff;
 
@@ -16,7 +18,7 @@ import org.springframework.util.backoff.FixedBackOff;
 public class KafkaErrorHandlerConfig {
 
     @Bean
-    public DefaultErrorHandler kafkaErrorHandler() {
+    public DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<String, Object> template) {
         FixedBackOff fixedBackOff = new FixedBackOff(5000L, 3L);
 
         ConsumerRecordRecoverer recoverer = (record, ex) -> {
@@ -28,7 +30,6 @@ public class KafkaErrorHandlerConfig {
                 eventId = event.getEventId();
                 transferId = event.getTransferId();
             }
-
             log.error("RECOVERED (hết retry, record bị bỏ qua) - topic={}, partition={}, offset={}, "
                             + "accountId={}, eventId={}, transferId={}, cause={}: {}",
                     record.topic(),
@@ -41,7 +42,7 @@ public class KafkaErrorHandlerConfig {
                     rootCauseOf(ex).getMessage());
         };
 
-        DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, fixedBackOff);
+        DefaultErrorHandler errorHandler = new DefaultErrorHandler(new DeadLetterPublishingRecoverer(template), fixedBackOff);
 
         errorHandler.addNotRetryableExceptions(InvalidLedgerEntryException.class);
 

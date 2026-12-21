@@ -16,7 +16,14 @@ spring:
         spring.deserializer.value.delegate.class: io.confluent.kafka.serializers.KafkaAvroDeserializer
         spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
         specific.avro.reader: true
-        schema.registry.url: http://localhost:8061
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+      acks: 'all'
+      properties:
+        enable.idempotence: true
+    properties:
+      schema.registry.url: http://localhost:8061
     listener:
       ack-mode: RECORD
       concurrency: 3
