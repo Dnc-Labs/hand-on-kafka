@@ -67,6 +67,7 @@
           <subjects>
             <banking.account.debited-value>src/main/avro/com/dnclabs/banking/events/MoneyDebited.avsc</banking.account.debited-value>
             <banking.account.credited-value>src/main/avro/com/dnclabs/banking/events/MoneyCredited.avsc</banking.account.credited-value>
+            <banking.account.debited-dlt-value>src/main/avro/com/dnclabs/banking/events/MoneyDebited.avsc</banking.account.debited-dlt-value>
           </subjects>
         </configuration>
       </plugin>

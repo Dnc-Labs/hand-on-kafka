@@ -3,14 +3,19 @@ package com.dnclabs.banking.ledger.config;
 import com.dnclabs.banking.events.MoneyDebited;
 import com.dnclabs.banking.ledger.exception.InvalidLedgerEntryException;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.common.serialization.ByteArraySerializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.NestedExceptionUtils;
+import org.springframework.kafka.core.KafkaOperations;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.ConsumerRecordRecoverer;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.util.backoff.FixedBackOff;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Slf4j
 @Configuration
@@ -18,8 +23,15 @@ import org.springframework.util.backoff.FixedBackOff;
 public class KafkaErrorHandlerConfig {
 
     @Bean
-    public DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<String, Object> template) {
+    public DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<String, Object> avroTemplate) {
         FixedBackOff fixedBackOff = new FixedBackOff(5000L, 3L);
+
+        KafkaTemplate<String, Object> bytesTemplate = new KafkaTemplate<>(avroTemplate.getProducerFactory(), Map.of(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, ByteArraySerializer.class));
+        Map<Class<?>, KafkaOperations<?,?>> templates = new LinkedHashMap<>();
+
+        templates.put(byte[].class, bytesTemplate);
+        templates.put(MoneyDebited.class, avroTemplate );
+        templates.put(Object.class, avroTemplate);
 
         ConsumerRecordRecoverer recoverer = (record, ex) -> {
             // value() có thể null (ErrorHandlingDeserializer trả null khi record hỏng)
@@ -42,7 +54,9 @@ public class KafkaErrorHandlerConfig {
                     rootCauseOf(ex).getMessage());
         };
 
-        DefaultErrorHandler errorHandler = new DefaultErrorHandler(new DeadLetterPublishingRecoverer(template), fixedBackOff);
+        DeadLetterPublishingRecoverer dlpr = new DeadLetterPublishingRecoverer(templates);
+
+        DefaultErrorHandler errorHandler = new DefaultErrorHandler(dlpr, fixedBackOff);
 
         errorHandler.addNotRetryableExceptions(InvalidLedgerEntryException.class);
 

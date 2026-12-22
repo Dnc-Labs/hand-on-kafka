@@ -22,6 +22,8 @@ spring:
       acks: 'all'
       properties:
         enable.idempotence: true
+        auto.register.schemas: false
+        use.latest.version: true
     properties:
       schema.registry.url: http://localhost:8061
     listener:

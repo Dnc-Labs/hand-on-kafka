@@ -49,8 +49,8 @@ Ký hiệu trạng thái: ⬜ chưa học · 🟡 đang học · ✅ xong
 - ✅ 5.2 Error handling: `DefaultErrorHandler`, retry/backoff — học viên tự code (`LedgerWrite` mô phỏng 3 loại lỗi, classifier permanent/transient, recoverer, `ErrorHandlingDeserializer`); tự sửa 5 bug (`@Configurable` vs `@Configuration`, NPE `ConcurrentHashMap`, dùng sai `compute`, đăng ký exception cha, test nhầm field); verify thật 4 kịch bản qua log (`Seeking to offset` = cơ chế retry, backoff đo được 2.08s, ranh giới retry→recover)
   - Hỏi đáp: heartbeat vs `max.poll.interval.ms` · tính tổng thời gian exponential backoff → vòng lặp tử thần · một `poll()` lấy bao nhiêu record, xử lý tuần tự hay song song · lỗi giữa batch thì record còn lại ra sao
   - ⏳ Còn 1 quan sát chờ verify (đã suy luận, ghi trong docs 5.2): retry blocking chặn theo **thread** — partition anh em cùng thread cũng tắc. Verify khi mở đầu 5.3 để đối chiếu với non-blocking retry
-- 🟡 5.3 Dead Letter Topic (DLT) & `DeadLetterPublishingRecoverer` — xong lý thuyết + hỏi đáp + docs; đang thực hành
-  - Hỏi đáp: offset gốc commit khi nào (thứ tự publish→ack→commit) · not-retryable vào DLT sau 1 lần · phạm vi thật của `enable.idempotence` (DLT là at-least-once) · DLT có tự tạo không & ràng buộc số partition
+- 🟡 5.3 Dead Letter Topic (DLT) & `DeadLetterPublishingRecoverer` — xong lý thuyết + hỏi đáp + docs; thực hành xong Phần 0–2 (publish fail → tắc partition; DLT as code; hai `KafkaTemplate` giữ bytes gốc poison pill, subject DLT đăng ký qua pom, thí nghiệm `40401` → tự lành); còn Phần 3–4
+  - Hỏi đáp: offset gốc commit khi nào (thứ tự publish→ack→commit) · not-retryable vào DLT sau 1 lần · phạm vi thật của `enable.idempotence` (DLT là at-least-once) · DLT có tự tạo không & ràng buộc số partition · poison pill xảy ra khi nào · Avro làm gì & vì sao DLT cần subject riêng (subject name strategy)
 - ⬜ 5.4 Idempotent consumer (chống xử lý trùng)
 
 ## MODULE 6 — Patterns nhất quán dữ liệu (trái tim của khóa học)
