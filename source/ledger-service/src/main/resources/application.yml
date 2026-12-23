@@ -30,6 +30,13 @@ spring:
       ack-mode: RECORD
       concurrency: 3
 
+# Ghi log ra file (ngoài console) để đọc lại khi verify bài tập.
+# Đường dẫn tương đối -> tính theo working directory lúc chạy app (IDE thường là thư mục module hoặc root repo).
+# *.log đã nằm trong .gitignore.
+logging:
+  file:
+    name: logs/ledger-service.log
+
 # Actuator: mở health + metrics (chuẩn bị Module 8)
 management:
   endpoints:
