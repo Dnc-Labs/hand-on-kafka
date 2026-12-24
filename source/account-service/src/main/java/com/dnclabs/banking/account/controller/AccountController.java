@@ -23,7 +23,13 @@ public class AccountController {
     public ResponseEntity<String> debit(@RequestBody DebitedRequest data, @PathVariable("accountId") String accountId) {
         MoneyDebited moneyDebited = new MoneyDebited();
         moneyDebited.setOccurredAt(Instant.now());
-        moneyDebited.setEventId(UUID.randomUUID().toString());
+        // CHỈ ĐỂ HỌC (bài 5.4): cho client truyền eventId để mô phỏng "producer gửi lại cùng một event".
+        // Production KHÔNG cho client tự quyết eventId; eventId phải sinh 1 lần và giữ ổn định
+        // ở phía producer (Outbox - bài 6.1) hoặc chống trùng ở API bằng Idempotency-Key.
+        String eventId = (data.getEventId() == null || data.getEventId().isBlank())
+                ? UUID.randomUUID().toString()
+                : data.getEventId();
+        moneyDebited.setEventId(eventId);
         moneyDebited.setAmount(data.getAmount().setScale(2, RoundingMode.HALF_UP));
         moneyDebited.setCurrency(data.getCurrency());
         moneyDebited.setBalanceAfter(data.getBalanceAfter().setScale(2, RoundingMode.HALF_UP));

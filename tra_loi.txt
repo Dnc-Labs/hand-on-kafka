@@ -1,0 +1,19 @@
+1. 
+    Khi Ledger ghi Ledger_entry thành công, DB commit xong mà app bị kill, 
+    spring không tự commit offset, khi khởi động lại thì consumer lại xử lý
+    lại message lúc nãy mà nó chưa commit, lại ghi lại ledger dẫn đến sai thông tin.
+    Còn nếu đã có UNIQUE(event_id) thì khi comsummer đọc thấy event_id này đã xử lý rồi,
+    nó sẽ commit event này và chuyển tiếp tới event khác để xử lý.
+
+2.  
+    Tôi đang hiểu là bạn dùng ConcurrentHashMap<String, Boolean> để dánh dẫu event đã xử lý nhưng mà không được
+    bởi vì có 2 trường hợp có thể xảy ra đó là, TH1 khi app crash, hệ thống sẽ mất toàn bộ danh sách event đã xử lý
+    -> nếu một event nào đã xử lý mà chưa kịp commit thì sẽ xử lý lại -> gây sai sót về logic
+    TH2 đó là nếu hệ thống chạy nhiều node, ConcurrentHashMap lưu trên các node khác nhau. Giả sử node A lưu event a1 đã xử lý xong nhưng chưa kịp commit event thì lỗi
+    sau đó event này chuyển lại đến cho node B, node B kiểm tra thì thấy chưa xử lý và xử lý lại -> gây sai sót về logic
+
+3. Nếu như bản trùng bị phát hiện thì tôi nghĩ chúng ta không ném exeption và trả về bình thường vì xét tại trường hợp này, event bình thường, không lỗi và đã được xử lý, chỉ là nó chưa được commit thôi, 
+nếu ném lỗi thì DLT sẽ lưu lại bản ghi và đánh dấu là lỗi trong khi đã xử lý rồi.
+
+4. Nếu dedup theo partition + offset thì 1 consumer có thể xử lý data từ nhiều topic mà, nếu 1 message đến từ 1 topic khác mà có cùng partition + offset thì sẽ đánh dấu là đã làm và bỏ qua -> mất thông tin.
+

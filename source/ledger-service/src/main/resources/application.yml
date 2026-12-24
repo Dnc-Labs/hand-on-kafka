@@ -2,6 +2,11 @@ server:
   port: 8091
 
 spring:
+
+  config:
+    import:
+      - "optional:file:../infra/.env"
+
   application:
     name: ledger-service
   kafka:
@@ -29,6 +34,14 @@ spring:
     listener:
       ack-mode: RECORD
       concurrency: 3
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/${POSTGRES_DB:banking}
+    username: ${POSTGRES_USER:banking}
+    password: ${POSTGRES_PASSWORD:banking}
+  jpa:
+    hibernate:
+      ddl-auto: validate 
 
 # Ghi log ra file (ngoài console) để đọc lại khi verify bài tập.
 # Đường dẫn tương đối -> tính theo working directory lúc chạy app (IDE thường là thư mục module hoặc root repo).

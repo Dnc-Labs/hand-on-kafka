@@ -24,7 +24,7 @@ public class DebitedListener {
                         @Header(KafkaHeaders.RECEIVED_PARTITION) Integer partition,
                         @Header(KafkaHeaders.OFFSET) long offset
                         ) {
-        this.ledgerWrite.write(message);
+        this.ledgerWrite.write(message, partition, offset);
         // Log SAU khi write() thành công -> dòng này nghĩa là "đã ghi sổ", không phải "đã nhận record"
         log.info("Ledger written - accountId={}, eventId={}, transferId={}, amount={}, partition={}, offset={}",
                 message.getAccountId(),

@@ -9,5 +9,6 @@ public class DebitedRequest {
     private BigDecimal amount;
     private String currency;
     private String transferId;
+    private String eventId;
     private BigDecimal balanceAfter;
 }
