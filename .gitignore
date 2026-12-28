@@ -37,3 +37,6 @@ Thumbs.db
 **/kafka-data/
 **/zk-data/
 volumes/
+
+logs/
+tra_loi.txt
