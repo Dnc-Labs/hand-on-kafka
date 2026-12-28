@@ -1,6 +1,7 @@
 package com.dnclabs.banking.ledger.config;
 
 import com.dnclabs.banking.events.MoneyDebited;
+import com.dnclabs.banking.ledger.exception.EventIdConflictException;
 import com.dnclabs.banking.ledger.exception.InvalidLedgerEntryException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.producer.ProducerConfig;
@@ -57,7 +58,6 @@ public class KafkaErrorHandlerConfig {
                 log.error("[DLT-PUBLISH-FAILED] gửi DLT thất bại, partition bị chặn, sẽ thử lại - {}", context, publishEx);
                 throw publishEx;
             }
-
             // Dòng để alert: chỉ in khi record ĐÃ an toàn trong DLT (offset gốc sẽ được commit ngay sau đó)
             log.error("[DLT] hết retry, record đã chuyển sang DLT - {}", context);
         };
@@ -65,6 +65,7 @@ public class KafkaErrorHandlerConfig {
         DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, fixedBackOff);
 
         errorHandler.addNotRetryableExceptions(InvalidLedgerEntryException.class);
+        errorHandler.addNotRetryableExceptions(EventIdConflictException.class);
 
         errorHandler.setRetryListeners((record, ex, deliveryAttempt) ->
                 log.warn("Delivery attempt #{} FAILED - partition={}, offset={}, cause={}: {}",

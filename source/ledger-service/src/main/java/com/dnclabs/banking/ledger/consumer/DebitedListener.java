@@ -2,6 +2,7 @@ package com.dnclabs.banking.ledger.consumer;
 import com.dnclabs.banking.events.Constants;
 import com.dnclabs.banking.events.MoneyDebited;
 import com.dnclabs.banking.ledger.service.LedgerWrite;
+import com.dnclabs.banking.ledger.service.WriteResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.support.KafkaHeaders;
@@ -24,7 +25,13 @@ public class DebitedListener {
                         @Header(KafkaHeaders.RECEIVED_PARTITION) Integer partition,
                         @Header(KafkaHeaders.OFFSET) long offset
                         ) {
-        this.ledgerWrite.write(message, partition, offset);
+        WriteResult result = this.ledgerWrite.write(message, partition, offset);
+        if (result == WriteResult.DUPLICATE) {
+            // Trả về bình thường -> offset được commit, bản trùng không bị giao lại
+            log.info("Duplicate ignored - eventId={}, transferId={}, partition={}, offset={}",
+                    message.getEventId(), message.getTransferId(), partition, offset);
+            return;
+        }
         // Log SAU khi write() thành công -> dòng này nghĩa là "đã ghi sổ", không phải "đã nhận record"
         log.info("Ledger written - accountId={}, eventId={}, transferId={}, amount={}, partition={}, offset={}",
                 message.getAccountId(),
